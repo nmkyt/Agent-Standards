@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Доставка управляемых файлов центра в сервис копиями.
 
-    deliver.py [СЕРВИС] [--dry-run | --check] [--agent claude|kilo|cursor ...]
+    deliver.py [СЕРВИС] [--dry-run | --check] [--agent claude|codex|kilo|cursor ...]
 
 Источник — рабочая копия центра (каталог над delivery/). Без сети, без коммитов и тегов.
 Локально изменённый управляемый файл не перезаписывается и не удаляется.
@@ -160,7 +160,7 @@ def main(argv=None):
     mode.add_argument("--dry-run", action="store_true", help="показать план, ничего не писать")
     mode.add_argument("--check", action="store_true", help="выйти с кодом 1, если есть дрейф от центра")
     parser.add_argument("--agent", action="append", choices=sorted(st.CLIENT_DIRS), default=None,
-                        help="доставить команды клиента (можно несколько); без флага берутся из прежнего lock")
+                        help="доставить адаптер клиента (можно несколько); без флага берутся из прежнего lock")
     args = parser.parse_args(argv)
 
     target = os.path.abspath(args.target)

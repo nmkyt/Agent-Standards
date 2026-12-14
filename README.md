@@ -1,4 +1,4 @@
-# Agent-Standarts
+# Agent Standards
 
 Центральный репозиторий общих стандартов для AI-агентов и механизм доставки этих стандартов
 в сервисные репозитории. Не зависит от стека и от конкретного агента.
@@ -10,7 +10,7 @@
 - Универсальность по агентам обеспечивает `AGENTS.md` — общепринятый формат, который читают
   Codex, Cursor, Kilo, Copilot и другие. Строка «Прочитай `.agent-rules/workflow.md`» в нём обязательна:
   автоподгрузку по ссылкам не считаем надёжной.
-- Команда `/check` — необязательный адаптер под клиента (`claude`, `kilo`, `cursor`).
+- Необязательные адаптеры добавляют команду `/check` для Claude Code, Kilo и Cursor или навык `$check` для Codex.
   Для остальных агентов достаточно `AGENTS.md` и `bash .agent-rules/tools/check.sh`.
 - Целостность доставленного проверяется хешами (`.agent-rules.lock`). Выполнение агентом правил
   хешами не доказать; это тема будущих evals.
@@ -19,7 +19,7 @@
 
 | Кому принадлежит | Файлы | Доставка |
 | --- | --- | --- |
-| Центру (не редактировать в сервисе) | `.agent-rules/**`, `.claude/commands/check.md`, `.kilo/command/check.md`, `.cursor/commands/check.md`, `.agent-rules.lock`, `.agent-rules.version` | пишет и обновляет |
+| Центру (не редактировать в сервисе) | `.agent-rules/**`, `.claude/commands/check.md`, `.agents/skills/check/SKILL.md`, `.agents/codex-subagents.md`, `.kilo/command/check.md`, `.cursor/commands/check.md`, `.agent-rules.lock`, `.agent-rules.version` | пишет и обновляет |
 | Сервису | `AGENTS.md`, `CLAUDE.md`, `ci/`, `docs/`, `.agent-rules.json`, `.githooks/` | никогда не трогает |
 
 Локально изменённый управляемый файл deliver не перезаписывает и не удаляет: он останавливается
@@ -48,17 +48,33 @@
    Выбранные клиенты запоминаются в `.agent-rules.lock`; повторный запуск без `--agent` их сохраняет.
 5. Проверьте: `bash .agent-rules/tools/check.sh` (integrity → contract → `ci/gate.sh`).
 6. Включите ранний хук: `git config core.hooksPath .githooks`.
-7. Закоммитьте `.agent-rules/`, `.agent-rules.lock`, `.agent-rules.version` и команды клиента в репозиторий сервиса.
+7. Закоммитьте `.agent-rules/`, `.agent-rules.lock`, `.agent-rules.version` и файлы адаптеров в репозиторий сервиса.
    Доставка сама ничего не коммитит.
 8. Для Claude Code, который читает `CLAUDE.md`, создайте в сервисе `CLAUDE.md` со строкой `@AGENTS.md`.
 
 Обновление: получите новую версию центра (`git pull`) и снова запустите `deliver.sh`.
 В CI сервиса удобно держать `deliver.sh <сервис> --check` для обнаружения дрейфа.
 
+## Codex
+
+Для подключения адаптера в сервисе с настроенным `AGENTS.md` выполните команду
+
+```bash
+bash <центр>/delivery/deliver.sh <сервис> --agent codex
+```
+
+При явном выборе перечислите всех нужных клиентов, например `--agent codex --agent claude`.
+Иначе доставка уберёт прежние адаптеры, которые вы не указали.
+
+- Для проверки вызовите [навык `$check`](clients/codex/skills/check/SKILL.md). Он запускает общую проверку без правок.
+- Перед планированием Codex через `.agent-rules/workflow.md` читает [правила Supervisor–Worker](clients/codex/subagents.md).
+  Основной агент делегирует независимые части сложной задачи, проверяет и объединяет результаты.
+  Выбор моделей зависит от возможностей сессии. Доставка не меняет настройки моделей и разрешения Codex.
+
 ## Команды deliver
 
 ```text
-delivery/deliver.sh [СЕРВИС] [--dry-run | --check] [--agent claude|kilo|cursor ...]
+delivery/deliver.sh [СЕРВИС] [--dry-run | --check] [--agent claude|codex|kilo|cursor ...]
 ```
 
 - без флагов — записать; `--dry-run` — показать план; `--check` — код 1 при дрейфе или конфликте;
@@ -87,7 +103,7 @@ SemVer в файле `VERSION`, изменения — в `CHANGELOG.md`.
 ```text
 AGENTS.md            инструкция для работы над самим центром
 rules/               workflow, команда check, tools (integrity/contract/check/core.py)
-clients/<клиент>/    команда /check для Claude Code, Kilo, Cursor
+clients/<клиент>/    адаптеры Claude Code, Codex, Kilo и Cursor
 delivery/            manifest.txt, deliver.py, deliver.sh
 starter/             заготовка для нового сервиса (единственный источник локального AGENTS.md)
 tests/, ci/          проверки центра

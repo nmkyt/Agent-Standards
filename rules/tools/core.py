@@ -15,7 +15,7 @@ import sys
 from pathlib import PurePosixPath
 
 MANAGED_DIR = ".agent-rules"
-CLIENT_DIRS = {"claude": ".claude", "kilo": ".kilo", "cursor": ".cursor"}
+CLIENT_DIRS = {"claude": ".claude", "codex": ".agents", "kilo": ".kilo", "cursor": ".cursor"}
 LOCK_FILE = ".agent-rules.lock"
 VERSION_FILE = ".agent-rules.version"
 PROJECT_CONFIG = ".agent-rules.json"

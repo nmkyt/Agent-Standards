@@ -64,6 +64,31 @@ class DeliveryTests(Base):
         self.assertTrue(lock["managed"][".agent-rules/tools/integrity.sh"]["exec"])
         self.assertFalse(lock["managed"][".agent-rules/workflow.md"]["exec"])
         self.assertFalse(os.path.exists(self.path(".claude")))
+        self.assertFalse(os.path.exists(self.path(".agents")))
+
+    def test_codex_adapter(self):
+        skill = ".agents/skills/check/SKILL.md"
+        policy = ".agents/codex-subagents.md"
+        self.fill_scaffold()
+        result = self.deliver("--agent", "codex", "--agent", "claude")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lock = json.loads(self.read(".agent-rules.lock"))
+        self.assertEqual(lock["clients"], ["claude", "codex"])
+        self.assertIn(skill, lock["managed"])
+        self.assertIn(policy, lock["managed"])
+        self.assertIn("name: check", self.read(skill))
+        self.assertIn("bash .agent-rules/tools/check.sh", self.read(skill))
+        self.assertIn(policy, self.read(".agent-rules/workflow.md"))
+        self.assertIn("Supervisor", self.read(policy))
+        self.assertEqual(self.deliver("--check").returncode, 0)
+        check = self.check_script()
+        self.assertEqual(check.returncode, 0, check.stderr)
+
+        self.write(".agents/local.md", "local")
+        self.assertEqual(self.deliver("--agent", "claude").returncode, 0)
+        self.assertFalse(os.path.exists(self.path(skill)))
+        self.assertFalse(os.path.exists(self.path(policy)))
+        self.assertEqual(self.read(".agents/local.md"), "local")
 
     def test_dry_run_writes_nothing(self):
         result = self.deliver("--dry-run")

@@ -1,5 +1,5 @@
 # <источник в центре> <назначение в сервисе>
-# Назначения только под .agent-rules/ и каталогами клиентов (.claude/, .kilo/, .cursor/).
+# Назначения только под .agent-rules/ и каталогами клиентов (.claude/, .agents/, .kilo/, .cursor/).
 # Файлы клиентов доставляются только при deliver --agent <имя>.
 
 rules/workflow.md                    .agent-rules/workflow.md
@@ -10,5 +10,7 @@ rules/tools/contract.sh                .agent-rules/tools/contract.sh
 rules/tools/check.sh       .agent-rules/tools/check.sh
 
 clients/claude/commands/check.md        .claude/commands/check.md
+clients/codex/skills/check/SKILL.md     .agents/skills/check/SKILL.md
+clients/codex/subagents.md              .agents/codex-subagents.md
 clients/kilo/command/check.md           .kilo/command/check.md
 clients/cursor/commands/check.md        .cursor/commands/check.md
